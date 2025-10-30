@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Assignment 9 – jQuery Events</title>
+
+  <!-- Reuse your existing styles -->
+  <link href="styles/normalize.css" rel="stylesheet" />
+  <link href="styles/styles.css" rel="stylesheet" />
+
+  <!-- Local jQuery (no CDN) -->
+  <script src="scripts/jquery-3.6.1.min.js"></script>
+
+  <style>
+    /* page-local helpers for the events lab */
+    .lab-wrap { padding: 16px 20px; }
+    .row { margin-bottom: 16px; }
+    .btn { display:inline-block; padding:8px 14px; border:1px solid #929CA4; text-decoration:none; }
+    #box, #box2 { width:400px; height:400px; border:1px solid #333; display:flex; align-items:center; justify-content:center; margin-bottom:8px; background:#fff; }
+    #resizeInfo { padding:8px; background:#fff; border:1px solid #ccc; display:inline-block; }
+    input[type="text"], input[type="email"] { padding:6px 8px; border:1px solid #ccc; }
+    form .row { display:flex; gap:10px; align-items:center; }
+    label { width:70px; }
+    .hint { font-size:0.9em; opacity:0.75; }
+  </style>
+
+</head>
+<body>
+  <main class="lab-wrap">
+
+    <h2>jQuery Events Lab</h2>
+
+    <!-- 1) .click() -->
+    <div class="row">
+      <a id="btnClick" class="btn" href="javascript:void(0)">Button 1 (.click)</a>
+    </div>
+
+    <!-- 2) .bind() -->
+    <div class="row">
+      <a id="btnBind" class="btn" href="javascript:void(0)">Button 2 (.bind)</a>
+    </div>
+
+    <!-- 3) .on() -->
+    <div class="row">
+      <a id="btnOn" class="btn" href="javascript:void(0)">Button 3 (.on)</a>
+    </div>
+
+    <!-- 4) .on() single handler for two buttons -->
+    <div class="row">
+      <a id="multiA" class="btn" href="javascript:void(0)">Multi A</a>
+      <a id="multiB" class="btn" href="javascript:void(0)">Multi B</a>
+    </div>
+
+    <!-- 5) div with click / mouseenter / mouseleave alerts -->
+    <div class="row">
+      <div id="box">#box (alerts on click / enter / leave)</div>
+    </div>
+
+    <!-- 6) rewrite #5 to show messages in a span instead of alerts -->
+    <div class="row">
+      <div id="box2">#box2 (messages appear below)</div>
+      <div><span id="msgSpan" class="hint">Try entering, leaving, or clicking the box.</span></div>
+    </div>
+
+    <!-- 7) link prevent default, color red, alert node name -->
+    <div class="row">
+      <a id="modLink" href="https://modulemedia.com" class="btn">Go to modulemedia.com</a>
+      <div class="hint">On click: prevent navigation, turn red, alert triggering nodeName.</div>
+    </div>
+
+    <!-- 8) resize: show window width/height -->
+    <div class="row">
+      <div id="resizeInfo">Width: —, Height: —</div>
+    </div>
+
+    <!-- 9) input focus bg gray; blur bg white -->
+    <div class="row">
+      <input id="focusInput" type="text" placeholder="Focus me" />
+    </div>
+
+    <!-- 10) form validation -->
+    <form id="contactForm" action="javascript:void(0);">
+      <div class="row">
+        <label for="name">Name</label>
+        <input id="name" type="text" placeholder="Your name" />
+      </div>
+      <div class="row">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="you@example.com" />
+      </div>
+      <div class="row">
+        <button id="submitBtn" type="submit" class="btn">Submit</button>
+      </div>
+    </form>
+
+  </main>
+
+  <script>
+    $(function () {
+      // 1) .click()
+      $("#btnClick").click(function () {
+        alert("Button 1 clicked via .click()");
+      });
+
+      // 2) .bind()
+      $("#btnBind").bind("click", function () {
+        alert("Button 2 clicked via .bind()");
+      });
+
+      // 3) .on()
+      $("#btnOn").on("click", function () {
+        alert("Button 3 clicked via .on()");
+      });
+
+      // 4) .on() one handler for two buttons
+      $("#multiA, #multiB").on("click", function () {
+        alert("A multi-target button was clicked: " + this.id);
+      });
+
+      // 5) #box — alerts for click / enter / leave
+      $("#box").on({
+        click: function () { alert("#box was clicked"); },
+        mouseenter: function () { alert("Mouse entered #box"); },
+        mouseleave: function () { alert("Mouse left #box"); }
+      });
+
+      // 6) #box2 — write messages into span instead of alerts
+      function writeMsg(txt) { $("#msgSpan").text(txt); }
+      $("#box2").on({
+        click: function () { writeMsg("#box2 was clicked"); },
+        mouseenter: function () { writeMsg("Mouse entered #box2"); },
+        mouseleave: function () { writeMsg("Mouse left #box2"); }
+      });
+
+      // 7) prevent default, color red, alert node name
+      $("#modLink").on("click", function (e) {
+        e.preventDefault();
+        $(this).css("color", "red");
+        alert("Triggered by: " + e.target.nodeName);
+      });
+
+      // 8) resize display
+      function updateSize() {
+        $("#resizeInfo").text("Width: " + $(window).width() + ", Height: " + $(window).height());
+      }
+      $(window).on("resize", updateSize);
+      updateSize(); // initialize once
+
+      // 9) input focus/blur styling
+      $("#focusInput")
+        .on("focus", function () { $(this).css("background", "#eee"); })
+        .on("blur", function () { $(this).css("background", "#fff"); });
+
+      // 10) form validation
+      $("#contactForm").on("submit", function () {
+        var ok = true;
+        var $name = $("#name");
+        var $email = $("#email");
+
+        if (!$name.val().trim()) {
+          ok = false;
+          $name.css("border", "1px solid red");
+        } else {
+          $name.css("border", "1px solid green");
+        }
+
+        if (!$email.val().trim()) {
+          ok = false;
+          $email.css("border", "1px solid red");
+        } else {
+          $email.css("border", "1px solid green");
+        }
+
+        if (!ok) {
+          alert("Both fields are required.");
+        } else {
+          alert("Form looks good!");
+        }
+      });
+    });
+  </script>
+</body>
+</html>
